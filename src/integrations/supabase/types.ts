@@ -25,6 +25,7 @@ export type Database = {
           phone: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           comment?: string | null
@@ -57,6 +58,7 @@ export type Database = {
           supplier_id: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           created_at?: string
@@ -93,6 +95,7 @@ export type Database = {
           name: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           comment?: string | null
           created_at?: string
@@ -121,6 +124,7 @@ export type Database = {
           post_terminal: boolean
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           by_pc?: boolean
@@ -154,6 +158,7 @@ export type Database = {
           revision_date: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           created_at?: string
