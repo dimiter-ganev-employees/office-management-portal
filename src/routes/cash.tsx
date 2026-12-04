@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Plus, X } from "lucide-react";
 import { RevisionPanel } from "@/components/RevisionPanel";
@@ -118,6 +118,7 @@ function AddDialog({ date, initial, onClose, onSaved }: { date: string; initial?
   const [delDate, setDelDate] = useState(initial ? initial.delivery_date : date);
   const [err, setErr] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const amountRef = useRef<HTMLInputElement>(null);
   useEffect(() => {
     void supabase.from("counterparty").select("id, name").eq("active", true).order("name").then(({ data }) => {
       const list = (data ?? []) as Supplier[];
@@ -149,13 +150,13 @@ function AddDialog({ date, initial, onClose, onSaved }: { date: string; initial?
         </div>
         <div className="space-y-3">
           <label className="block text-sm text-foreground">Доставчик *
-            <select className={`${inputCls} mt-1 w-full`} value={supplier} onChange={(e) => setSupplier(e.target.value)}>
+            <select className={`${inputCls} mt-1 w-full`} value={supplier} onChange={(e) => { setSupplier(e.target.value); if (e.target.value) amountRef.current?.focus(); }}>
               <option value="">— изберете —</option>
               {suppliers.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
             </select>
           </label>
           <label className="block text-sm text-foreground">Сума *
-            <input type="number" step="0.01" className={`${inputCls} mt-1 w-full`} value={amount} onChange={(e) => setAmount(e.target.value)} />
+            <input ref={amountRef} type="number" step="0.01" className={`${inputCls} mt-1 w-full`} value={amount} onChange={(e) => setAmount(e.target.value)} />
           </label>
           <label className="block text-sm text-foreground">От каса
             <select className={`${inputCls} mt-1 w-full`} value={fromCash ? "1" : "0"} onChange={(e) => setFromCash(e.target.value === "1")}>

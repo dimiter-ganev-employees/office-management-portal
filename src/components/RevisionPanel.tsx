@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { calculateRevisionDifference, partitionRevisionRows, sumRevisionRows, type RevisionRow } from "@/lib/revision";
 import { Plus, X } from "lucide-react";
@@ -76,6 +76,7 @@ function AddDialog({ date, initial, onClose, onSaved }: { date: string; initial?
   const [revDate, setRevDate] = useState(initial ? initial.revision_date : todayStr);
   const [err, setErr] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const amountRef = useRef<HTMLInputElement>(null);
   void date;
   useEffect(() => {
     void supabase.from("problems").select("id, name").eq("active", true).order("name").then(({ data }) => {
@@ -108,13 +109,13 @@ function AddDialog({ date, initial, onClose, onSaved }: { date: string; initial?
         </div>
         <div className="space-y-3">
           <label className="block text-sm text-foreground">Операция *
-            <select className={`${inputCls} mt-1 w-full`} value={problem} onChange={(e) => setProblem(e.target.value)}>
+            <select className={`${inputCls} mt-1 w-full`} value={problem} onChange={(e) => { setProblem(e.target.value); if (e.target.value) amountRef.current?.focus(); }}>
               <option value="">— изберете —</option>
               {problems.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
             </select>
           </label>
           <label className="block text-sm text-foreground">Сума *
-            <input type="number" step="0.01" className={`${inputCls} mt-1 w-full`} value={amount} onChange={(e) => setAmount(e.target.value)} />
+            <input ref={amountRef} type="number" step="0.01" className={`${inputCls} mt-1 w-full`} value={amount} onChange={(e) => setAmount(e.target.value)} />
           </label>
           <label className="block text-sm text-foreground">Дата *
             <input type="date" className={`${inputCls} mt-1 w-full`} value={revDate} onChange={(e) => setRevDate(e.target.value)} />
